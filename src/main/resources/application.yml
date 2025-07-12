@@ -37,7 +37,7 @@ spring:
 
 telegram:
   bot:
-    token: 8137580436:AAEh735oxSI9fwk1aeZN_bnvB1sTN-uQ8K4 # Replace with your actual bot token
+    token:  # Replace with your actual bot token
 
 springdoc:
   api-docs:
