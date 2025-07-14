@@ -8,9 +8,7 @@ spring:
   application:
     name: GIG
   datasource:
-    url: jdbc:postgresql://localhost:5432/gig
-    username: postgres
-    password: postgres123
+    url: ${DATABASE_URL}
     driver-class-name: org.postgresql.Driver
   jpa:
     show-sql: true
@@ -20,10 +18,10 @@ spring:
         hibernate:
           format_sql: true
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: portfolio.codestate@gmail.com
-    password: kauz tjcp aicd kjsi # Replace with your actual password
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD} # Replace with your actual password
     properties:
       mail:
         smtp:
@@ -37,7 +35,7 @@ spring:
 
 telegram:
   bot:
-    token: 8137580436:AAEh735oxSI9fwk1aeZN_bnvB1sTN-uQ8K4 # Replace with your actual bot token
+    token: ${TELEGRAM_BOT_TOKEN} # Replace with your actual bot token
 
 springdoc:
   api-docs:
