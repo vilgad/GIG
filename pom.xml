@@ -8,8 +8,8 @@
         <version>3.4.2</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.chalksnboard</groupId>
-    <artifactId>findmyschool</artifactId>
+    <groupId>com.snippet</groupId>
+    <artifactId>gig</artifactId>
     <version>1.0.0-beta</version>
     <name>gig</name>
     <description>Task Management Project</description>
