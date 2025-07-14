@@ -8,8 +8,10 @@ spring:
   application:
     name: GIG
   datasource:
-    url: ${DATABASE_URL}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
     driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD} # Replace with your actual password
   jpa:
     show-sql: true
     hibernate:
