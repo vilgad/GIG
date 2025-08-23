@@ -33,10 +33,10 @@ public class DataInitializer implements ApplicationListener<ApplicationReadyEven
     @Override
     public void onApplicationEvent(ApplicationReadyEvent event) {
         Set<String> defaultRoles =  Set.of("ADMIN", "USER", "MANAGER");
-        createDefaultRoleIfNotExits(defaultRoles);
-        createDefaultAdminIfNotExits();
-        createUsers();
-        createManagers();
+//        createDefaultRoleIfNotExits(defaultRoles);
+//        createDefaultAdminIfNotExits();
+//        createUsers();
+//        createManagers();
     }
 
     private void createUsers() {
