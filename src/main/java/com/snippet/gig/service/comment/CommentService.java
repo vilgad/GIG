@@ -103,7 +103,9 @@ public class CommentService implements ICommentService {
 
     @Override
     public void deleteComment(Long commentId) throws ResourceNotFoundException {
-        commentRepository.findById(commentId).ifPresentOrElse(commentRepository::delete, () -> {
+        commentRepository.findById(commentId).ifPresentOrElse(comment -> {
+            commentRepository.deleteCommentAndRelationships(commentId);
+        }, () -> {
             throw new ResourceNotFoundException("Comment not found with id: " + commentId);
         });
     }
