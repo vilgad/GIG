@@ -10,7 +10,7 @@ import java.util.List;
 public interface ICommentService {
     Comment createComment(CreateCommentRequest request) throws ResourceNotFoundException;
 
-    void deleteComment(Long commentId) throws ResourceNotFoundException;
+    void deleteComment(Long commentId, String username) throws ResourceNotFoundException;
 
     List<Comment> getTaskComments(Long taskId) throws ResourceNotFoundException;
 

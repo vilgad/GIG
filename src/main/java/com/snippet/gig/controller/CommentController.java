@@ -50,9 +50,10 @@ public class CommentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     @DeleteMapping("/private/delete-comment")
     public ResponseEntity<ApiResponse> deleteComment(
-            @RequestParam Long commentId
+            @RequestParam Long commentId,
+            @RequestParam String username
     ) {
-        commentService.deleteComment(commentId);
+        commentService.deleteComment(commentId, username);
         return ResponseEntity.ok(
                 new ApiResponse(
                         "comment deleted Successfully",

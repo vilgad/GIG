@@ -1,6 +1,7 @@
 package com.snippet.gig.service.comment;
 
 import com.snippet.gig.entity.Comment;
+import com.snippet.gig.entity.Role;
 import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.exception.BadRequestException;
@@ -102,9 +103,19 @@ public class CommentService implements ICommentService {
     }
 
     @Override
-    public void deleteComment(Long commentId) throws ResourceNotFoundException {
+    public void deleteComment(Long commentId, String username) throws ResourceNotFoundException {
         commentRepository.findById(commentId).ifPresentOrElse(comment -> {
-            commentRepository.deleteCommentAndRelationships(commentId);
+            userRepository.findByUsername(username).ifPresentOrElse(user -> {
+                if (user.getRoles().contains(new Role("ADMIN")) ||
+                        user.getRoles().contains(new Role("MANAGER")) ||
+                        comment.getUser().getUsername().equals(username)) {
+                    commentRepository.deleteCommentAndRelationships(commentId);
+                } else {
+                    throw new BadRequestException("You are not authorized to delete this comment");
+                }
+            }, () -> {
+                throw new ResourceNotFoundException("User not found with username: " + username);
+            });
         }, () -> {
             throw new ResourceNotFoundException("Comment not found with id: " + commentId);
         });
