@@ -88,7 +88,8 @@ public class SecurityConfig {
                 "http://localhost:5174",
                 "http://localhost:3000",
                 "http://localhost",
-                "http://127.0.0.1"
+                "http://127.0.0.1",
+                "https://gig-manager.vercel.app/"
         )); // Change this to your frontend URL
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
