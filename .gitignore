@@ -4,7 +4,18 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .env
+.env.*
+!.env.example
 render-credentials.txt
+tkn.txt
+
+### Logs ###
+*.log
+logs/
+
+### OS ###
+.DS_Store
+Thumbs.db
 
 ### STS ###
 .apt_generated

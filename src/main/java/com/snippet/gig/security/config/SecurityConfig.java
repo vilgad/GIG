@@ -72,7 +72,7 @@ public class SecurityConfig {
 
     }
 
-    @Bean
+    
     public DaoAuthenticationProvider daoAuthenticationProvider() {
         var authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userService);
