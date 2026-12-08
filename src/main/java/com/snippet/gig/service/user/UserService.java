@@ -219,8 +219,8 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public void changePassword(ChangePasswordRequest request) throws ResourceNotFoundException {
-        userRepository.findByUsername(request.getUsername()).ifPresentOrElse(
+    public void changePassword(ChangePasswordRequest request, String username) throws ResourceNotFoundException {
+        userRepository.findByUsername(username).ifPresentOrElse(
                 user -> {
                     if (encoder.matches(request.getOldPassword(), user.getPassword())) {
                         user.setPassword(encoder.encode(request.getNewPassword()));

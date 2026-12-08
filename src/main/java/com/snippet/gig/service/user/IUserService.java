@@ -53,7 +53,7 @@ public interface IUserService extends UserDetailsService {
     // DTO method
     UserDto convertUserToDto(User user);
 
-    void changePassword(@Valid ChangePasswordRequest request) throws ResourceNotFoundException;
+    void changePassword(@Valid ChangePasswordRequest request, String username) throws ResourceNotFoundException;
 
     List<Project> getUserProjects(Long userId) throws ResourceNotFoundException;
 
