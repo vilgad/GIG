@@ -221,6 +221,11 @@ The application is deployed on **Render**
 
 **🌐 Live Application**: [https://gig-n26f.onrender.com](https://gig-n26f.onrender.com)
 
+## ⚠️ Known Limitations
+
+- **In-Memory Login Rate Limiting:** Failed login attempts are tracked in an in-memory `ConcurrentHashMap` (`LoginAttemptService`), so counters reset on app restarts (or Render free-tier sleep) and are not shared across multiple instances. In a multi-instance production deployment, this would be backed by Redis or Bucket4j.
+- **Username Lockout Trade-off:** Because failed attempts are keyed by username (including unknown usernames to avoid username enumeration), an attacker can intentionally submit 5 wrong passwords for a victim's username and lock that account for 15 minutes (`429 Too Many Requests`). This is a standard trade-off of per-username lockout designs.
+
 ## 🤝 About This Project
 
 This project demonstrates enterprise-level development skills and modern software architecture patterns. It showcases proficiency in Java 21, Spring Boot ecosystem, API design, security implementation, and third-party integrations.
