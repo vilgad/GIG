@@ -20,8 +20,6 @@ public class CreateCommentRequest {
     private String content;
     @NotNull @NotBlank @NotEmpty
     private Long taskId;
-    @NotNull @NotBlank @NotEmpty
-    private String username;
 
     private Long parentCommentId;
     private List<String> mentionedUsers = new ArrayList<>();

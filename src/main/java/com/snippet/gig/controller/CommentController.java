@@ -8,6 +8,7 @@ import com.snippet.gig.service.comment.ICommentService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,9 +26,10 @@ public class CommentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     @PostMapping("/private/create-comment")
     public ResponseEntity<ApiResponse> createComment(
-            @RequestBody CreateCommentRequest request
+            @RequestBody CreateCommentRequest request,
+            Authentication authentication
     ) {
-        Comment comment = commentService.createComment(request);
+        Comment comment = commentService.createComment(request, authentication.getName());
         return ResponseEntity.ok(
                 new ApiResponse(
                         "comment Created Successfully",
@@ -51,9 +53,9 @@ public class CommentController {
     @DeleteMapping("/private/delete-comment")
     public ResponseEntity<ApiResponse> deleteComment(
             @RequestParam Long commentId,
-            @RequestParam String username
+            Authentication authentication
     ) {
-        commentService.deleteComment(commentId, username);
+        commentService.deleteComment(commentId, authentication.getName());
         return ResponseEntity.ok(
                 new ApiResponse(
                         "comment deleted Successfully",

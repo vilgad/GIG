@@ -35,12 +35,12 @@ public class CommentService implements ICommentService {
     }
 
     @Override
-    public Comment createComment(CreateCommentRequest request) throws ResourceNotFoundException {
+    public Comment createComment(CreateCommentRequest request, String username) throws ResourceNotFoundException {
         Comment comment = new Comment();
         comment.setContent(request.getContent());
 
-        User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + request.getUsername()));
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + username));
         comment.setUser(user);
         user.getComments().add(comment);
 

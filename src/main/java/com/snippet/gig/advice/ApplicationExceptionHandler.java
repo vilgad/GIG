@@ -6,6 +6,7 @@ import com.snippet.gig.exception.EmailDeliveringException;
 import com.snippet.gig.exception.ResourceNotFoundException;
 import com.snippet.gig.response.ErrorResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -72,5 +73,12 @@ public class ApplicationExceptionHandler {
         return ResponseEntity
                 .status(INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse(INTERNAL_SERVER_ERROR.value(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException exception) {
+        return ResponseEntity
+                .status(FORBIDDEN)
+                .body(new ErrorResponse(FORBIDDEN.value(), "You are not allowed to perform this action"));
     }
 }
