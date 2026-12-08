@@ -106,9 +106,11 @@ public class CommentService implements ICommentService {
     public void deleteComment(Long commentId, String username) throws ResourceNotFoundException {
         commentRepository.findById(commentId).ifPresentOrElse(comment -> {
             userRepository.findByUsername(username).ifPresentOrElse(user -> {
-                if (user.getRoles().contains(new Role("ADMIN")) ||
-                        user.getRoles().contains(new Role("MANAGER")) ||
-                        comment.getUser().getUsername().equals(username)) {
+                boolean privileged = user.getRoles().stream()
+                        .map(Role::getName)
+                        .anyMatch(n -> n.equals("ADMIN") || n.equals("MANAGER"));
+
+                if (privileged || comment.getUser().getUsername().equals(username)) {
                     commentRepository.deleteCommentAndRelationships(commentId);
                 } else {
                     throw new BadRequestException("You are not authorized to delete this comment");
