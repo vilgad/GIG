@@ -6,6 +6,7 @@ import com.snippet.gig.requestDto.CreateCommentRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.comment.ICommentService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -26,7 +27,7 @@ public class CommentController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     @PostMapping("/private/create-comment")
     public ResponseEntity<ApiResponse> createComment(
-            @RequestBody CreateCommentRequest request,
+            @Valid @RequestBody CreateCommentRequest request,
             Authentication authentication
     ) {
         Comment comment = commentService.createComment(request, authentication.getName());

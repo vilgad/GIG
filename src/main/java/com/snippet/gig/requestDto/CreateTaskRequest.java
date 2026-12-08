@@ -1,11 +1,12 @@
 package com.snippet.gig.requestDto;
 
 import com.snippet.gig.enums.Priority;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @ToString
@@ -14,14 +15,15 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class CreateTaskRequest {
-    @NotNull(message = "title cannot be null")
-    @NotEmpty(message = "title cannot be empty")
+    @NotBlank(message = "title cannot be empty")
+    @Size(max = 150, message = "title must be at most 150 characters")
     private String title;
 
+    @Size(max = 255, message = "description must be at most 255 characters")
     private String description;
 
     @NotNull(message = "dueDate cannot be null")
-    @NotEmpty(message = "dueDate cannot be empty")
+    @Future(message = "dueDate must be in the future")
     private LocalDateTime dueDate;
 
     private Priority priority;

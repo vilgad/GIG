@@ -121,8 +121,7 @@ public class UserService implements IUserService {
 
     @Override
     public User getUserByUsername(String username) throws ResourceNotFoundException {
-        User user = userRepository.findByUsername(username).get();
-        return Optional.ofNullable(user)
+        return userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User with username:" + username + " not present"));
     }
 

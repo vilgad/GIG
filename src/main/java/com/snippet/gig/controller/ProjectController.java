@@ -10,6 +10,7 @@ import com.snippet.gig.requestDto.UpdateProjectRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.project.IProjectService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,7 +33,7 @@ public class ProjectController {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/private/create-project")
     public ResponseEntity<ApiResponse> createProject(
-            @RequestBody CreateProjectRequest request
+            @Valid @RequestBody CreateProjectRequest request
     ) {
         Project project = projectService.createProject(request);
         ProjectDto projectDto = projectService.convertProjectToProjectDto(project);
@@ -46,7 +47,7 @@ public class ProjectController {
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') and @accessChecker.canManageProject(#id, authentication)")
     @PutMapping("/private/update-project")
     public ResponseEntity<ApiResponse> updateProject(
-            @RequestBody UpdateProjectRequest request,
+            @Valid @RequestBody UpdateProjectRequest request,
             @RequestParam Long id
     ) {
         projectService.updateProject(request, id);

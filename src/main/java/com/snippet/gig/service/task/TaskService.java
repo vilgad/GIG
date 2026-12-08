@@ -56,7 +56,7 @@ public class TaskService implements ITaskService {
         task.setDescription(request.getDescription());
         task.setCreatedAt(LocalDateTime.now());
         task.setDueDate(request.getDueDate());
-        task.setPriority(Priority.fromValue(request.getPriority().getValue()));
+        task.setPriority(request.getPriority() != null ? request.getPriority() : Priority.LOW);
         task.setStatus(Status.fromValue("to do"));
 
         taskRepository.save(task);

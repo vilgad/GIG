@@ -1,5 +1,6 @@
 package com.snippet.gig.requestDto;
 
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -10,6 +11,7 @@ import java.time.LocalDate;
 @Getter
 @Setter
 public class UpdateProjectRequest {
+    @Size(max = 2000, message = "description must be at most 2000 characters")
     private String description;
     private LocalDate startDate;
     private LocalDate endDate;
