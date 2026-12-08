@@ -27,6 +27,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
@@ -56,6 +57,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public User createUser(CreateUserRequest request) throws AlreadyExistsException {
         return Optional.of(request)
                 .filter(user -> !userRepository.existsByEmail(request.getEmail()) && !userRepository.existsByUsername(request.getUsername()))
@@ -97,6 +99,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public void deleteUser(Long id) throws ResourceNotFoundException {
         userRepository.findById(id).ifPresentOrElse(user -> {
             userRepository.delete(user);
@@ -214,6 +217,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public void changePassword(ChangePasswordRequest request, String username) throws ResourceNotFoundException {
         userRepository.findByUsername(username).ifPresentOrElse(
                 user -> {
@@ -300,6 +304,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public User assignRole(Long userId, String roleName) {
         if (roleName.equalsIgnoreCase("ADMIN")) {
             throw new BadRequestException("ADMIN role cannot be assigned through the API");

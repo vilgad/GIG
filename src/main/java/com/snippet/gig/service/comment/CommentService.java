@@ -13,12 +13,15 @@ import com.snippet.gig.requestDto.CreateCommentRequest;
 import com.snippet.gig.requestDto.SendEmailRequest;
 import com.snippet.gig.service.email.EmailService;
 import com.snippet.gig.service.telegram.TelegramService;
+import com.snippet.gig.utils.AfterCommit;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
+@Transactional
 public class CommentService implements ICommentService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
@@ -78,7 +81,9 @@ public class CommentService implements ICommentService {
 
                 // telegram bot notification can be added here if needed
                 if (mentionedUser.getTelegramChatId() != null) {
-                    telegramService.sendMessage(mentionedUser.getTelegramChatId(), sendingMsg);
+                    String msg = sendingMsg;
+                    Long chatId = mentionedUser.getTelegramChatId();
+                    AfterCommit.run(() -> telegramService.sendMessage(chatId, msg));
                 }
             }
         }
