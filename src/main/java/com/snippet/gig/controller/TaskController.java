@@ -55,7 +55,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/update-task")
     public ResponseEntity<ApiResponse> updateTask(
             @RequestBody UpdateTaskRequest request,
@@ -68,7 +68,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/update-status")
     public ResponseEntity<ApiResponse> updateStatus(
             @RequestParam Long taskId,
@@ -81,7 +81,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/update-priority")
     public ResponseEntity<ApiResponse> updatePriority(
             @RequestParam Long taskId,
@@ -94,7 +94,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @DeleteMapping("/private/delete-task")
     public ResponseEntity<ApiResponse> deleteTask(
             @RequestParam Long taskId) {
@@ -137,7 +137,7 @@ public class TaskController {
         ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/assign-task-to-user")
     public ResponseEntity<ApiResponse> assignTaskToUser(
             @RequestParam Long taskId,
@@ -150,7 +150,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication) and @accessChecker.canManageProject(#projectId, authentication)")
     @PutMapping("/private/assign-project-to-task")
     public ResponseEntity<ApiResponse> assignProjectToTask(
             @RequestParam Long projectId,

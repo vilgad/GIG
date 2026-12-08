@@ -200,7 +200,7 @@ public class UserController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/private/delete-all-user-tasks")
     public ResponseEntity<ApiResponse> deleteAllUserTasks(
             @RequestParam Long userId
@@ -213,7 +213,7 @@ public class UserController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @DeleteMapping("/private/delete-user-task")
     public ResponseEntity<ApiResponse> deleteAllUserTasks(
             @RequestParam Long userId,

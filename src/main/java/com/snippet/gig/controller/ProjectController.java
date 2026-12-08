@@ -43,7 +43,7 @@ public class ProjectController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') and @accessChecker.canManageProject(#id, authentication)")
     @PutMapping("/private/update-project")
     public ResponseEntity<ApiResponse> updateProject(
             @RequestBody UpdateProjectRequest request,
@@ -128,7 +128,7 @@ public class ProjectController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') and @accessChecker.canManageProject(#projectId, authentication)")
     @PutMapping("/private/assign-project-to-user")
     public ResponseEntity<ApiResponse> assignProjectToUser(
             @RequestParam Long projectId,
