@@ -37,7 +37,7 @@ public class SecurityConfig {
         "/api/v1/auth/**",                      // login
         "/api/v1/users/public/create-user",     // register
         "/api/v1/ping/**",
-        "/api/v1/calendar/**",                  // TEMPORARY: neeche note dekho
+        "/api/v1/calendar/public/feed/**",
         "/docs", "/swagger-ui/**", "/v3/api-docs/**",
         "/error"
     };

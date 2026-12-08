@@ -20,6 +20,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByUsername(String username);
 
+    Optional<User> findByCalendarToken(String calendarToken);
+
 //    List<User> findByRole(String role);
 
     // solved error by realising User is treated as an entity

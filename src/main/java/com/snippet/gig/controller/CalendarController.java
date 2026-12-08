@@ -1,63 +1,46 @@
 package com.snippet.gig.controller;
 
-import com.snippet.gig.exception.ResourceNotFoundException;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.calendar.ICalendarService;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 @RestController
 @RequestMapping("${api.prefix}/calendar")
 @Tag(name = "Calendar APIs")
-class CalendarController {
+public class CalendarController {
     private final ICalendarService calendarService;
 
-    CalendarController(ICalendarService calendarService) {
+    public CalendarController(ICalendarService calendarService) {
         this.calendarService = calendarService;
     }
 
-    @GetMapping("/public/get-calendar-feed")
-    public ResponseEntity<ApiResponse> getCalendarFeed(
-            @RequestParam String username
-    ) {
-        try {
-            String data = calendarService.getCalendarFeed(username);
-            return ResponseEntity.ok(
-                    new ApiResponse(
-                            "Calendar feed generated",
-                            data
-                    ));
-        } catch (IOException e) {
-            return ResponseEntity.status(500).body(
-                    new ApiResponse(
-                            "Failed to generate calendar feed",
-                            null
-                    ));
-        }
+    @PostMapping("/private/token")
+    public ResponseEntity<ApiResponse> createToken(Authentication authentication) {
+        String token = calendarService.rotateCalendarToken(authentication.getName());
+        return ResponseEntity.ok(new ApiResponse(
+                "Calendar link generated. Anyone with this link can see your tasks.",
+                Map.of("token", token)));
     }
 
-    @GetMapping("/download/{username}")
-    public void downloadCalendar(@PathVariable String username, HttpServletResponse response) {
-        try {
-            // Generate calendar content
-            String calendarContent = calendarService.getCalendarFeed(username);
+    @GetMapping("/public/feed/{token}.ics")
+    public ResponseEntity<String> feed(@PathVariable String token) throws IOException {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "text/calendar; charset=UTF-8")
+                .body(calendarService.getCalendarFeedByToken(token));
+    }
 
-            // Set response headers to download file
-            response.setContentType("text/calendar");
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            response.setHeader("Content-Disposition", "attachment; filename=\"" + username + "_calendar.ics\"");
-
-            // Write calendar content to response
-            response.getWriter().write(calendarContent);
-        } catch (ResourceNotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-        } catch (IOException e) {
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-        }
+    @GetMapping("/private/download")
+    public ResponseEntity<String> download(Authentication authentication) throws IOException {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, "text/calendar; charset=UTF-8")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"calendar.ics\"")
+                .body(calendarService.getCalendarFeed(authentication.getName()));
     }
 }
