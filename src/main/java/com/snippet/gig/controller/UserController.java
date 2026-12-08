@@ -58,6 +58,7 @@ public class UserController {
                 ));
     }
 
+    @PreAuthorize("hasRole('ADMIN') or #userId == principal.user.id")
     @PutMapping("/public/update-user")
     public ResponseEntity<ApiResponse> updateUser(
             @RequestBody @Valid UpdateUserRequest request,
