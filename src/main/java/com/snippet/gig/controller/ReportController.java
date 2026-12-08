@@ -19,11 +19,9 @@ public class ReportController {
         this.reportService = reportService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #username == authentication.name")
     @GetMapping("/get-performance-file")
-    public ResponseEntity<?> getPerformanceFile(
-            @RequestParam String username
-    ) {
+    public ResponseEntity<?> getPerformanceFile(@RequestParam String username) {
         byte[] pdfBytes = reportService.generateUserProductivityPdf(username);
 
         HttpHeaders headers = new HttpHeaders();
