@@ -62,4 +62,6 @@ public interface IUserService extends UserDetailsService {
     List<Comment> getMentionedComments(String username) throws ResourceNotFoundException;
 
     User updateTelegramChatId(String username) throws ResourceNotFoundException, AlreadyExistsException;
+
+    User assignRole(Long userId, String roleName) throws ResourceNotFoundException;
 }

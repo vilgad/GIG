@@ -253,4 +253,11 @@ public class UserController {
                         comments
                 ));
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/private/assign-role")
+    public ResponseEntity<ApiResponse> assignRole(@RequestParam Long userId, @RequestParam String role) {
+        User user = userService.assignRole(userId, role);
+        return ResponseEntity.ok(new ApiResponse("Role updated successfully", userService.convertUserToDto(user)));
+    }
 }

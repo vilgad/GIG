@@ -9,7 +9,6 @@ import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Objects;
 
 @Getter
@@ -38,6 +37,4 @@ public class CreateUserRequest {
     @NotEmpty(message = "password cannot be empty")
     @Size(min = 8, message = "password must be of at-least 8 characters")
     private String password;
-
-    private List<String> roles;
 }

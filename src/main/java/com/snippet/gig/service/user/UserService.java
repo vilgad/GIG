@@ -3,6 +3,7 @@ package com.snippet.gig.service.user;
 import com.snippet.gig.dto.UserDto;
 import com.snippet.gig.entity.Comment;
 import com.snippet.gig.entity.Project;
+import com.snippet.gig.entity.Role;
 import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
@@ -66,14 +67,9 @@ public class UserService implements IUserService {
                     user.setDob(request.getDob());
                     user.setUsername(request.getUsername());
 
-                    for (String role : request.getRoles()) {
-                        if (role.equalsIgnoreCase("ADMIN")) {
-                            throw new BadRequestException("cannot assign ADMIN role during user creation");
-                        }
-                        roleRepository.findByName(role.toUpperCase()).ifPresentOrElse(user::addRole, () -> {
-                            throw new ResourceNotFoundException("Role not found: " + role);
-                        });
-                    }
+                    Role userRole = roleRepository.findByName("USER")
+                            .orElseThrow(() -> new ResourceNotFoundException("Default role USER not found"));
+                    user.addRole(userRole);
 
                     // Send welcome email
                     SendEmailRequest emailRequest = new SendEmailRequest();
@@ -301,6 +297,23 @@ public class UserService implements IUserService {
             }
         }
 
+        return userRepository.save(user);
+    }
+
+    @Override
+    public User assignRole(Long userId, String roleName) {
+        if (roleName.equalsIgnoreCase("ADMIN")) {
+            throw new BadRequestException("ADMIN role cannot be assigned through the API");
+        }
+        User user = getUserById(userId);
+        boolean targetIsAdmin = user.getRoles().stream().anyMatch(r -> r.getName().equals("ADMIN"));
+        if (targetIsAdmin) {
+            throw new BadRequestException("Cannot change the role of an ADMIN");
+        }
+        Role role = roleRepository.findByName(roleName.toUpperCase())
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found: " + roleName));
+        user.getRoles().clear();
+        user.addRole(role);
         return userRepository.save(user);
     }
 
