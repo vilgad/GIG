@@ -1,5 +1,9 @@
 server:
   port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
 
 api:
   prefix: /api/v1

@@ -29,14 +29,14 @@ class CalendarController {
             String data = calendarService.getCalendarFeed(username);
             return ResponseEntity.ok(
                     new ApiResponse(
-                            "email sent Successfully",
+                            "Calendar feed generated",
                             data
                     ));
         } catch (IOException e) {
             return ResponseEntity.status(500).body(
                     new ApiResponse(
                             "Failed to generate calendar feed",
-                            e.getMessage()
+                            null
                     ));
         }
     }
