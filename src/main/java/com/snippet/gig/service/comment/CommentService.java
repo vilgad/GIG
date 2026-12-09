@@ -11,8 +11,8 @@ import com.snippet.gig.repository.TaskRepository;
 import com.snippet.gig.repository.UserRepository;
 import com.snippet.gig.requestDto.CreateCommentRequest;
 import com.snippet.gig.requestDto.SendEmailRequest;
-import com.snippet.gig.service.email.EmailService;
-import com.snippet.gig.service.telegram.TelegramService;
+import com.snippet.gig.service.email.IEmailService;
+import com.snippet.gig.service.telegram.ITelegramService;
 import com.snippet.gig.utils.AfterCommit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,10 +26,10 @@ public class CommentService implements ICommentService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
-    private final EmailService emailService;
-    private final TelegramService telegramService;
+    private final IEmailService emailService;
+    private final ITelegramService telegramService;
 
-    public CommentService(CommentRepository commentRepository, UserRepository userRepository, TaskRepository taskRepository, EmailService emailService, TelegramService telegramService) {
+    public CommentService(CommentRepository commentRepository, UserRepository userRepository, TaskRepository taskRepository, IEmailService emailService, ITelegramService telegramService) {
         this.commentRepository = commentRepository;
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;

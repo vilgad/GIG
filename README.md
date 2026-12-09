@@ -225,6 +225,7 @@ The application is deployed on **Render**
 
 - **In-Memory Login Rate Limiting:** Failed login attempts are tracked in an in-memory `ConcurrentHashMap` (`LoginAttemptService`), so counters reset on app restarts (or Render free-tier sleep) and are not shared across multiple instances. In a multi-instance production deployment, this would be backed by Redis or Bucket4j.
 - **Username Lockout Trade-off:** Because failed attempts are keyed by username (including unknown usernames to avoid username enumeration), an attacker can intentionally submit 5 wrong passwords for a victim's username and lock that account for 15 minutes (`429 Too Many Requests`). This is a standard trade-off of per-username lockout designs.
+- **LoginRequest `email` Field Quirk:** `LoginRequest` names its identifier field `email`, even though the authentication lookup expects the user's `username`. Kept as-is to avoid breaking existing frontend clients.
 
 ## 🤝 About This Project
 
