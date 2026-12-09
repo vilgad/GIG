@@ -136,9 +136,7 @@ public abstract class AbstractIntegrationTest {
 
     // Membership asli API se banate hain (ADMIN token ke saath), taaki owning side ka tension na ho
     protected void addMember(Project project, User member, User admin) throws Exception {
-        mvc.perform(put("/api/v1/projects/private/assign-project-to-user")
-                        .param("projectId", String.valueOf(project.getId()))
-                        .param("userId", String.valueOf(member.getId()))
+        mvc.perform(put("/api/v1/projects/{projectId}/users/{userId}", project.getId(), member.getId())
                         .header(AUTH, bearer(admin)))
                 .andExpect(status().isOk());
     }

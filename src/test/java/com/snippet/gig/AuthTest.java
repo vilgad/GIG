@@ -24,7 +24,7 @@ class AuthTest extends AbstractIntegrationTest {
     }
 
     private void register(Map<String, Object> body, int expectedStatus) throws Exception {
-        mvc.perform(post("/api/v1/users/public/create-user").contentType(JSON).content(json(body)))
+        mvc.perform(post("/api/v1/users").contentType(JSON).content(json(body)))
                 .andExpect(status().is(expectedStatus));
     }
 
@@ -79,11 +79,11 @@ class AuthTest extends AbstractIntegrationTest {
         String username = unique("reg");
         Map<String, Object> body = registrationBody(username);
         body.put("roles", List.of("MANAGER"));
-        mvc.perform(post("/api/v1/users/public/create-user").contentType(JSON).content(json(body)))
+        mvc.perform(post("/api/v1/users").contentType(JSON).content(json(body)))
                 .andExpect(status().is2xxSuccessful());
 
         // create-task sirf MANAGER/ADMIN ke liye hai
-        mvc.perform(post("/api/v1/tasks/private/create-task")
+        mvc.perform(post("/api/v1/tasks")
                         .header(AUTH, "Bearer " + loginToken(username))
                         .contentType(JSON)
                         .content(json(validTaskBody())))
@@ -92,7 +92,7 @@ class AuthTest extends AbstractIntegrationTest {
 
     @Test
     void registrationWithoutRolesWorks() throws Exception {
-        mvc.perform(post("/api/v1/users/public/create-user").contentType(JSON)
+        mvc.perform(post("/api/v1/users").contentType(JSON)
                         .content(json(registrationBody(unique("reg")))))
                 .andExpect(status().is2xxSuccessful());
     }

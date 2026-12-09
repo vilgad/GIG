@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("${api.prefix}/ping")
 public class PingController {
-    @GetMapping("/check")
+    @GetMapping
     public String ping() {
         return "OK";
     }

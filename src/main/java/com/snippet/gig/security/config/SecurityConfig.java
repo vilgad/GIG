@@ -39,9 +39,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_URLS = {
         "/api/v1/auth/**",                      // login
-        "/api/v1/users/public/create-user",     // register
-        "/api/v1/ping/**",
-        "/api/v1/calendar/public/feed/**",
+        "/api/v1/ping",
         "/docs", "/swagger-ui/**", "/v3/api-docs/**",
         "/error"
     };
@@ -77,6 +75,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()                  // register
+                    .requestMatchers(HttpMethod.GET, "/api/v1/calendar/feed/**").permitAll()    // token-protected iCal feed
                     .requestMatchers(PUBLIC_URLS).permitAll()
                         .anyRequest().authenticated());
 

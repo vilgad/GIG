@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CalendarTest extends AbstractIntegrationTest {
 
     private String createToken(User user) throws Exception {
-        MvcResult result = mvc.perform(post("/api/v1/calendar/private/token").header(AUTH, bearer(user)))
+        MvcResult result = mvc.perform(post("/api/v1/calendar/token").header(AUTH, bearer(user)))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.data.token").isNotEmpty())
                 .andReturn();
@@ -22,12 +22,12 @@ class CalendarTest extends AbstractIntegrationTest {
 
     @Test
     void creatingATokenRequiresLogin() throws Exception {
-        mvc.perform(post("/api/v1/calendar/private/token")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/calendar/token")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void unknownTokenIsNotFound() throws Exception {
-        mvc.perform(get("/api/v1/calendar/public/feed/definitely-not-a-real-token.ics"))
+        mvc.perform(get("/api/v1/calendar/feed/definitely-not-a-real-token.ics"))
                 .andExpect(status().isNotFound());
     }
 
@@ -38,12 +38,12 @@ class CalendarTest extends AbstractIntegrationTest {
         String newToken = createToken(user);
 
         assertThat(newToken).isNotEqualTo(oldToken);
-        mvc.perform(get("/api/v1/calendar/public/feed/" + oldToken + ".ics")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/calendar/feed/" + oldToken + ".ics")).andExpect(status().isNotFound());
     }
 
     @Test
-    void oldUsernameBasedDownloadIsNoLongerPublic() throws Exception {
-        mvc.perform(get("/api/v1/calendar/download/someone")).andExpect(status().isUnauthorized());
+    void downloadRequiresLogin() throws Exception {
+        mvc.perform(get("/api/v1/calendar/download")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -51,7 +51,7 @@ class CalendarTest extends AbstractIntegrationTest {
         User user = saveUser("USER");
         String token = createToken(user);
 
-        MvcResult result = mvc.perform(get("/api/v1/users/public/get-all-users").header(AUTH, bearer(user)))
+        MvcResult result = mvc.perform(get("/api/v1/users").header(AUTH, bearer(user)))
                 .andExpect(status().isOk())
                 .andReturn();
         String body = result.getResponse().getContentAsString();

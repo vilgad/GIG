@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("${api.prefix}/comments")
+@RequestMapping("${api.prefix}")
 @Tag(name = "Comment APIs")
 public class CommentController {
     private final ICommentService commentService;
@@ -25,7 +25,7 @@ public class CommentController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
-    @PostMapping("/private/create-comment")
+    @PostMapping("/comments")
     public ResponseEntity<ApiResponse> createComment(
             @Valid @RequestBody CreateCommentRequest request,
             Authentication authentication
@@ -38,9 +38,9 @@ public class CommentController {
                 ));
     }
 
-    @GetMapping("/public/get-mentioned-users")
+    @GetMapping("/comments/{commentId}/mentions")
     public ResponseEntity<ApiResponse> getMentionedUsers(
-            @RequestParam Long commentId
+            @PathVariable Long commentId
     ) {
         List<User> users = commentService.getMentionedUsers(commentId);
         return ResponseEntity.ok(
@@ -51,9 +51,9 @@ public class CommentController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
-    @DeleteMapping("/private/delete-comment")
+    @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<ApiResponse> deleteComment(
-            @RequestParam Long commentId,
+            @PathVariable Long commentId,
             Authentication authentication
     ) {
         commentService.deleteComment(commentId, authentication.getName());
@@ -64,9 +64,9 @@ public class CommentController {
                 ));
     }
 
-    @GetMapping("/public/get-task-comments")
+    @GetMapping("/tasks/{taskId}/comments")
     public ResponseEntity<ApiResponse> getTaskComments(
-            @RequestParam Long taskId) {
+            @PathVariable Long taskId) {
         List<Comment> comments = commentService.getTaskComments(taskId);
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -75,9 +75,9 @@ public class CommentController {
                 ));
     }
 
-    @GetMapping("/public/get-user-comments")
+    @GetMapping("/comments")
     public ResponseEntity<ApiResponse> getUserComments(
-            @RequestParam String username) {
+            @RequestParam(name = "author") String username) {
         List<Comment> comments = commentService.getUserComments(username);
         return ResponseEntity.ok(
                 new ApiResponse(
