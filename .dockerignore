@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+target
+.env
+.env.*
+tkn.txt
+render-credentials.txt
+*.md
+Dockerfile
+docker-compose.yml

@@ -1,27 +1,28 @@
-# Use OpenJDK 17 (or your Java version)
-FROM eclipse-temurin:21-jdk-jammy
-
-# Set working directory
+# ---------- build stage ----------
+FROM eclipse-temurin:21-jdk-jammy AS build
 WORKDIR /app
 
-# Copy Maven wrapper and pom.xml (for Maven)
+# Pehle sirf pom: dependencies ki layer cache ho jaati hai
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
+RUN chmod +x mvnw && ./mvnw -B -q dependency:go-offline
 
-# Make Maven wrapper executable
-RUN chmod +x ./mvnw
-
-# Download dependencies
-RUN ./mvnw dependency:go-offline
-
-# Copy source code
 COPY src ./src
+# Tests CI mein chalte hain (Testcontainers ko Docker chahiye, jo image build ke andar nahi hota)
+RUN ./mvnw -B -q package -DskipTests
 
-# Build the application
-RUN ./mvnw clean package -DskipTests
+# ---------- runtime stage ----------
+FROM eclipse-temurin:21-jre-jammy
+WORKDIR /app
 
-# Expose port
+# Root ki jagah normal user
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+
+COPY --from=build /app/target/*.jar app.jar
+USER app
+
+# Default production; local dev ke liye compose / .env se override ho sakta hai
+ENV SPRING_PROFILES_ACTIVE=prod
+
 EXPOSE 8080
-
-# Run the application
-CMD ["java", "-jar", "target/gig-1.0.0-beta.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
