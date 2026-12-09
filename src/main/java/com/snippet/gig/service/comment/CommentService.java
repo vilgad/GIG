@@ -9,11 +9,12 @@ import com.snippet.gig.exception.ResourceNotFoundException;
 import com.snippet.gig.repository.CommentRepository;
 import com.snippet.gig.repository.TaskRepository;
 import com.snippet.gig.repository.UserRepository;
-import com.snippet.gig.requestDto.CreateCommentRequest;
-import com.snippet.gig.requestDto.SendEmailRequest;
+import com.snippet.gig.request.CreateCommentRequest;
+import com.snippet.gig.request.SendEmailRequest;
 import com.snippet.gig.service.email.IEmailService;
 import com.snippet.gig.service.telegram.ITelegramService;
 import com.snippet.gig.utils.AfterCommit;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -118,7 +119,7 @@ public class CommentService implements ICommentService {
                 if (privileged || comment.getUser().getUsername().equals(username)) {
                     commentRepository.deleteCommentAndRelationships(commentId);
                 } else {
-                    throw new BadRequestException("You are not authorized to delete this comment");
+                    throw new AccessDeniedException("You are not authorized to delete this comment");
                 }
             }, () -> {
                 throw new ResourceNotFoundException("User not found with username: " + username);

@@ -43,8 +43,7 @@ class TaskOwnershipTest extends AbstractIntegrationTest {
     }
 
     private ResultActions updateTask(String taskId, User caller) throws Exception {
-        return mvc.perform(put("/api/v1/tasks/private/update-task")
-                .param("taskId", taskId)
+        return mvc.perform(put("/api/v1/tasks/{taskId}", taskId)
                 .header(AUTH, bearer(caller))
                 .contentType(JSON)
                 .content(json(Map.of(
@@ -82,9 +81,7 @@ class TaskOwnershipTest extends AbstractIntegrationTest {
 
     @Test
     void managerCannotAddThemselvesToAnotherProject() throws Exception {
-        mvc.perform(put("/api/v1/projects/private/assign-project-to-user")
-                        .param("projectId", String.valueOf(otherProject.getId()))
-                        .param("userId", String.valueOf(manager.getId()))
+        mvc.perform(put("/api/v1/projects/{projectId}/users/{userId}", otherProject.getId(), manager.getId())
                         .header(AUTH, bearer(manager)))
                 .andExpect(status().isForbidden());
     }
@@ -92,35 +89,28 @@ class TaskOwnershipTest extends AbstractIntegrationTest {
     @Test
     void managerCanAddSomeoneToOwnProject() throws Exception {
         User newcomer = saveUser("USER");
-        mvc.perform(put("/api/v1/projects/private/assign-project-to-user")
-                        .param("projectId", String.valueOf(ownProject.getId()))
-                        .param("userId", String.valueOf(newcomer.getId()))
+        mvc.perform(put("/api/v1/projects/{projectId}/users/{userId}", ownProject.getId(), newcomer.getId())
                         .header(AUTH, bearer(manager)))
                 .andExpect(status().isOk());
     }
 
     @Test
     void managerCannotPullTaskIntoAnotherProject() throws Exception {
-        mvc.perform(put("/api/v1/tasks/private/assign-project-to-task")
-                        .param("projectId", String.valueOf(otherProject.getId()))
-                        .param("taskId", String.valueOf(orphanTask.getId()))
+        mvc.perform(put("/api/v1/tasks/{taskId}/project/{projectId}", orphanTask.getId(), otherProject.getId())
                         .header(AUTH, bearer(manager)))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void managerCanMoveOrphanTaskIntoOwnProject() throws Exception {
-        mvc.perform(put("/api/v1/tasks/private/assign-project-to-task")
-                        .param("projectId", String.valueOf(ownProject.getId()))
-                        .param("taskId", String.valueOf(orphanTask.getId()))
+        mvc.perform(put("/api/v1/tasks/{taskId}/project/{projectId}", orphanTask.getId(), ownProject.getId())
                         .header(AUTH, bearer(manager)))
                 .andExpect(status().isOk());
     }
 
     @Test
     void managerCannotUpdateAnotherProject() throws Exception {
-        mvc.perform(put("/api/v1/projects/private/update-project")
-                        .param("id", String.valueOf(otherProject.getId()))
+        mvc.perform(put("/api/v1/projects/{id}", otherProject.getId())
                         .header(AUTH, bearer(manager))
                         .contentType(JSON)
                         .content(json(Map.of("description", "hijacked"))))

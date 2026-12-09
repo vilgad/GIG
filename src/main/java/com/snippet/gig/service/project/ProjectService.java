@@ -11,9 +11,9 @@ import com.snippet.gig.exception.ResourceNotFoundException;
 import com.snippet.gig.repository.ProjectRepository;
 import com.snippet.gig.repository.TaskRepository;
 import com.snippet.gig.repository.UserRepository;
-import com.snippet.gig.requestDto.CreateProjectRequest;
-import com.snippet.gig.requestDto.SendEmailRequest;
-import com.snippet.gig.requestDto.UpdateProjectRequest;
+import com.snippet.gig.request.CreateProjectRequest;
+import com.snippet.gig.request.SendEmailRequest;
+import com.snippet.gig.request.UpdateProjectRequest;
 import com.snippet.gig.service.email.IEmailService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -165,17 +165,6 @@ public class ProjectService implements IProjectService {
         }
 
         return projects;
-    }
-
-    @Override
-    public void deleteAll() {
-        List<Project> projects = projectRepository.findAll();
-
-        if (projects.isEmpty()) {
-            throw new ResourceNotFoundException("Project list is empty");
-        }
-
-        projectRepository.deleteAll();
     }
 
     @Override

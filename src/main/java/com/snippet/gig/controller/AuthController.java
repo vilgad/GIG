@@ -1,7 +1,7 @@
 package com.snippet.gig.controller;
 
 
-import com.snippet.gig.requestDto.LoginRequest;
+import com.snippet.gig.request.LoginRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.response.JwtResponse;
 import com.snippet.gig.security.jwt.JwtUtils;
@@ -36,7 +36,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse> login(@Valid @RequestBody LoginRequest request) {
-        String id = request.getEmail();
+        String id = request.getUsername();
         if (loginAttempts.isBlocked(id)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header(HttpHeaders.RETRY_AFTER, "900")

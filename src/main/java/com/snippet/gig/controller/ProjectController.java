@@ -5,8 +5,8 @@ import com.snippet.gig.entity.Project;
 import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
-import com.snippet.gig.requestDto.CreateProjectRequest;
-import com.snippet.gig.requestDto.UpdateProjectRequest;
+import com.snippet.gig.request.CreateProjectRequest;
+import com.snippet.gig.request.UpdateProjectRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.project.IProjectService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,7 +31,7 @@ public class ProjectController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/private/create-project")
+    @PostMapping
     public ResponseEntity<ApiResponse> createProject(
             @Valid @RequestBody CreateProjectRequest request
     ) {
@@ -45,10 +45,10 @@ public class ProjectController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') and @accessChecker.canManageProject(#id, authentication)")
-    @PutMapping("/private/update-project")
+    @PutMapping("/{id}")
     public ResponseEntity<ApiResponse> updateProject(
             @Valid @RequestBody UpdateProjectRequest request,
-            @RequestParam Long id
+            @PathVariable Long id
     ) {
         projectService.updateProject(request, id);
         return ResponseEntity.ok(
@@ -58,9 +58,9 @@ public class ProjectController {
                 ));
     }
 
-    @GetMapping("/public/get-project-by-id")
+    @GetMapping("/{id}")
     public ResponseEntity<ApiResponse> getProjectById(
-            @RequestParam Long id
+            @PathVariable Long id
     ) {
         Project project = projectService.getProject(id);
         ProjectDto projectDto = projectService.convertProjectToProjectDto(project);
@@ -72,9 +72,9 @@ public class ProjectController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-project")
+    @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteProject(
-            @RequestParam Long id
+            @PathVariable Long id
     ) {
         projectService.deleteProject(id);
         return ResponseEntity.ok(
@@ -84,9 +84,9 @@ public class ProjectController {
                 ));
     }
 
-    @GetMapping("/public/get-tasks")
+    @GetMapping("/{projectId}/tasks")
     public ResponseEntity<ApiResponse> getTasks(
-            @RequestParam Long projectId
+            @PathVariable Long projectId
     ) {
         List<Task> tasks = projectService.getTasks(projectId);
         return ResponseEntity.ok(
@@ -96,9 +96,9 @@ public class ProjectController {
                 ));
     }
 
-    @GetMapping("/public/get-users")
+    @GetMapping("/{projectId}/users")
     public ResponseEntity<ApiResponse> getUsers(
-            @RequestParam Long projectId
+            @PathVariable Long projectId
     ) {
         List<User> users = projectService.getUsers(projectId);
         return ResponseEntity.ok(
@@ -108,7 +108,7 @@ public class ProjectController {
                 ));
     }
 
-    @GetMapping("/public/get-all-projects")
+    @GetMapping
     public ResponseEntity<ApiResponse> getAll() {
         List<Project> projects = projectService.getAll();
         return ResponseEntity.ok(
@@ -118,22 +118,11 @@ public class ProjectController {
                 ));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-all-projects")
-    public ResponseEntity<ApiResponse> deleteAll() {
-        projectService.deleteAll();
-        return ResponseEntity.ok(
-                new ApiResponse(
-                        "projects deleted Successfully",
-                        null
-                ));
-    }
-
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') and @accessChecker.canManageProject(#projectId, authentication)")
-    @PutMapping("/private/assign-project-to-user")
+    @PutMapping("/{projectId}/users/{userId}")
     public ResponseEntity<ApiResponse> assignProjectToUser(
-            @RequestParam Long projectId,
-            @RequestParam Long userId
+            @PathVariable Long projectId,
+            @PathVariable Long userId
     ) {
         projectService.assignProjectToUser(projectId, userId);
         return ResponseEntity.ok(
@@ -143,7 +132,7 @@ public class ProjectController {
                 ));
     }
 
-    @GetMapping("/public/get-kanban-board")
+    @GetMapping("/kanban")
     public ResponseEntity<ApiResponse> getKanbanBoard(
             @RequestParam String projectName) {
         Map<Status, List<Task>> data = projectService.getKanbanBoard(projectName);

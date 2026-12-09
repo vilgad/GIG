@@ -14,10 +14,10 @@ import com.snippet.gig.pojo.Result;
 import com.snippet.gig.repository.RoleRepository;
 import com.snippet.gig.repository.TaskRepository;
 import com.snippet.gig.repository.UserRepository;
-import com.snippet.gig.requestDto.ChangePasswordRequest;
-import com.snippet.gig.requestDto.CreateUserRequest;
-import com.snippet.gig.requestDto.SendEmailRequest;
-import com.snippet.gig.requestDto.UpdateUserRequest;
+import com.snippet.gig.request.ChangePasswordRequest;
+import com.snippet.gig.request.CreateUserRequest;
+import com.snippet.gig.request.SendEmailRequest;
+import com.snippet.gig.request.UpdateUserRequest;
 import com.snippet.gig.service.email.IEmailService;
 import com.snippet.gig.service.telegram.ITelegramService;
 import com.snippet.gig.utils.UserDetail;
@@ -199,11 +199,6 @@ public class UserService implements IUserService {
                     throw new ResourceNotFoundException("User not found");
                 }
         );
-    }
-
-    @Override
-    public void deleteAllUsers() {
-        userRepository.deleteAll();
     }
 
     /*@Override

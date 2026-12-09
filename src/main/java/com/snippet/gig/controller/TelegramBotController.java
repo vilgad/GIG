@@ -9,7 +9,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("${api.prefix}/telegram-bot")
+@RequestMapping("${api.prefix}/telegram")
 @Tag(name = "Telegram Bot APIs")
 public class TelegramBotController {
     private final ITelegramService telegramService;
@@ -19,7 +19,7 @@ public class TelegramBotController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/private/fetch-user-updates")
+    @GetMapping("/updates")
     public ResponseEntity<ApiResponse> getBotUpdates() {
         TelegramResponse response = telegramService.getTelegramResponse();
         return ResponseEntity.ok(
@@ -30,7 +30,7 @@ public class TelegramBotController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/private/send-message")
+    @PostMapping("/messages")
     public ResponseEntity<ApiResponse> getApiResponse(
             @RequestParam String message,
             @RequestParam Long chatId

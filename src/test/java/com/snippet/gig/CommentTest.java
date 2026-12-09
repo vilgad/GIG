@@ -47,15 +47,14 @@ class CommentTest extends AbstractIntegrationTest {
     }
 
     private ResultActions createComment(User caller, Map<String, Object> body) throws Exception {
-        return mvc.perform(post("/api/v1/comments/private/create-comment")
+        return mvc.perform(post("/api/v1/comments")
                 .header(AUTH, bearer(caller))
                 .contentType(JSON)
                 .content(json(body)));
     }
 
     private ResultActions deleteComment(User caller, Long commentId) throws Exception {
-        return mvc.perform(delete("/api/v1/comments/private/delete-comment")
-                .param("commentId", String.valueOf(commentId))
+        return mvc.perform(delete("/api/v1/comments/{commentId}", commentId)
                 .header(AUTH, bearer(caller)));
     }
 
@@ -93,7 +92,7 @@ class CommentTest extends AbstractIntegrationTest {
         createComment(author, commentBody(content)).andExpect(status().is2xxSuccessful());
         Long id = findByContent(content).orElseThrow().getId();
 
-        deleteComment(stranger, id).andExpect(status().is4xxClientError());
+        deleteComment(stranger, id).andExpect(status().isForbidden());
 
         assertThat(findByContent(content)).isPresent();
     }

@@ -7,8 +7,8 @@ import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Priority;
 import com.snippet.gig.enums.Status;
-import com.snippet.gig.requestDto.CreateTaskRequest;
-import com.snippet.gig.requestDto.UpdateTaskRequest;
+import com.snippet.gig.request.CreateTaskRequest;
+import com.snippet.gig.request.UpdateTaskRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.task.ITaskService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,7 +32,7 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
-    @PostMapping("/private/create-task")
+    @PostMapping
     public ResponseEntity<ApiResponse> createTask(
             @Valid @RequestBody CreateTaskRequest request) {
         Task task = taskService.createTask(request);
@@ -44,9 +44,9 @@ public class TaskController {
                 ));
     }
 
-    @GetMapping("/public/get-task-by-id")
+    @GetMapping("/{taskId}")
     public ResponseEntity<ApiResponse> getTaskById(
-            @RequestParam Long taskId) {
+            @PathVariable Long taskId) {
         Task task = taskService.getTaskById(taskId);
         TaskDto taskDto = taskService.convertTasktoTaskDto(task);
         return ResponseEntity.ok(
@@ -57,10 +57,10 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
-    @PutMapping("/private/update-task")
+    @PutMapping("/{taskId}")
     public ResponseEntity<ApiResponse> updateTask(
             @Valid @RequestBody UpdateTaskRequest request,
-            @RequestParam Long taskId) {
+            @PathVariable Long taskId) {
         taskService.updateTask(request, taskId);
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -70,9 +70,9 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
-    @PutMapping("/private/update-status")
+    @PutMapping("/{taskId}/status")
     public ResponseEntity<ApiResponse> updateStatus(
-            @RequestParam Long taskId,
+            @PathVariable Long taskId,
             @RequestParam String status) {
         taskService.updateStatus(taskId, status);
         return ResponseEntity.ok(
@@ -83,9 +83,9 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
-    @PutMapping("/private/update-priority")
+    @PutMapping("/{taskId}/priority")
     public ResponseEntity<ApiResponse> updatePriority(
-            @RequestParam Long taskId,
+            @PathVariable Long taskId,
             @RequestParam String priority) {
         taskService.updatePriority(taskId, priority);
         return ResponseEntity.ok(
@@ -96,9 +96,9 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
-    @DeleteMapping("/private/delete-task")
-    public ResponseEntity<ApiResponse> deleteTask(
-            @RequestParam Long taskId) {
+    @DeleteMapping("/{taskId}/users")
+    public ResponseEntity<ApiResponse> unassignAllUsers(
+            @PathVariable Long taskId) {
         taskService.deleteTask(taskId);
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -107,9 +107,9 @@ public class TaskController {
                 ));
     }
 
-    @GetMapping("/public/get-users-assigned")
+    @GetMapping("/{taskId}/users")
     public ResponseEntity<ApiResponse> getUsersAssigned(
-            @RequestParam Long taskId) {
+            @PathVariable Long taskId) {
         List<User> users = taskService.getUsersAssigned(taskId);
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -118,9 +118,9 @@ public class TaskController {
                 ));
     }
 
-    @GetMapping("/public/get-project")
+    @GetMapping("/{taskId}/project")
     public ResponseEntity<ApiResponse> getProject(
-            @RequestParam Long taskId) {
+            @PathVariable Long taskId) {
         Project project = taskService.getProject(taskId);
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -129,7 +129,7 @@ public class TaskController {
                 ));
         }
 
-    @GetMapping("/public/get-all-tasks")
+    @GetMapping
     public ResponseEntity<ApiResponse> getAllTasks() {
         List<Task> tasks = taskService.getAllTasks();
         return ResponseEntity.ok(new ApiResponse(
@@ -139,10 +139,10 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
-    @PutMapping("/private/assign-task-to-user")
+    @PutMapping("/{taskId}/users/{userId}")
     public ResponseEntity<ApiResponse> assignTaskToUser(
-            @RequestParam Long taskId,
-            @RequestParam Long userId) {
+            @PathVariable Long taskId,
+            @PathVariable Long userId) {
         taskService.assignTaskToUser(taskId, userId);
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -152,10 +152,10 @@ public class TaskController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication) and @accessChecker.canManageProject(#projectId, authentication)")
-    @PutMapping("/private/assign-project-to-task")
+    @PutMapping("/{taskId}/project/{projectId}")
     public ResponseEntity<ApiResponse> assignProjectToTask(
-            @RequestParam Long projectId,
-            @RequestParam Long taskId) {
+            @PathVariable Long projectId,
+            @PathVariable Long taskId) {
         taskService.assignProjectToTask(projectId,taskId);
         return ResponseEntity.ok(
                 new ApiResponse(

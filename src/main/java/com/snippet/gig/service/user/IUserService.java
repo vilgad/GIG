@@ -8,9 +8,9 @@ import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
 import com.snippet.gig.exception.AlreadyExistsException;
 import com.snippet.gig.exception.ResourceNotFoundException;
-import com.snippet.gig.requestDto.ChangePasswordRequest;
-import com.snippet.gig.requestDto.CreateUserRequest;
-import com.snippet.gig.requestDto.UpdateUserRequest;
+import com.snippet.gig.request.ChangePasswordRequest;
+import com.snippet.gig.request.CreateUserRequest;
+import com.snippet.gig.request.UpdateUserRequest;
 import jakarta.validation.Valid;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
@@ -45,8 +45,6 @@ public interface IUserService extends UserDetailsService {
     void deleteUserTask(Long userId, Long taskId) throws ResourceNotFoundException;
 
     void deleteUsersAllTasks(Long userId) throws ResourceNotFoundException;
-
-    void deleteAllUsers();
 
 //    void deleteUsersByRole(String role) throws UnsupportedOperationException;
 

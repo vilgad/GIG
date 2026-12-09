@@ -1,6 +1,6 @@
 package com.snippet.gig.service.email;
 
-import com.snippet.gig.requestDto.SendEmailRequest;
+import com.snippet.gig.request.SendEmailRequest;
 import com.snippet.gig.utils.AfterCommit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

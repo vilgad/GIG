@@ -24,14 +24,14 @@ class ValidationTest extends AbstractIntegrationTest {
     }
 
     private ResultActions createTask(Map<String, Object> body) throws Exception {
-        return mvc.perform(post("/api/v1/tasks/private/create-task")
+        return mvc.perform(post("/api/v1/tasks")
                 .header(AUTH, bearer(manager))
                 .contentType(JSON)
                 .content(json(body)));
     }
 
     private ResultActions createProject(Map<String, Object> body) throws Exception {
-        return mvc.perform(post("/api/v1/projects/private/create-project")
+        return mvc.perform(post("/api/v1/projects")
                 .header(AUTH, bearer(admin))
                 .contentType(JSON)
                 .content(json(body)));
@@ -109,8 +109,7 @@ class ValidationTest extends AbstractIntegrationTest {
     @Test
     void userUpdateWithoutNameIsRejected() throws Exception {
         User user = saveUser("USER");
-        mvc.perform(put("/api/v1/users/public/update-user")
-                        .param("userId", String.valueOf(user.getId()))
+        mvc.perform(put("/api/v1/users/{userId}", user.getId())
                         .header(AUTH, bearer(user))
                         .contentType(JSON)
                         .content("{}"))
@@ -121,8 +120,7 @@ class ValidationTest extends AbstractIntegrationTest {
     void userCannotUpdateSomeoneElsesProfile() throws Exception {
         User user = saveUser("USER");
         User victim = saveUser("USER");
-        mvc.perform(put("/api/v1/users/public/update-user")
-                        .param("userId", String.valueOf(victim.getId()))
+        mvc.perform(put("/api/v1/users/{userId}", victim.getId())
                         .header(AUTH, bearer(user))
                         .contentType(JSON)
                         .content(json(Map.of("name", "Hacked"))))
@@ -132,7 +130,7 @@ class ValidationTest extends AbstractIntegrationTest {
     @Test
     void changePasswordEnforcesMinimumLength() throws Exception {
         User user = saveUser("USER");
-        mvc.perform(put("/api/v1/users/public/change-password")
+        mvc.perform(put("/api/v1/users/me/password")
                         .header(AUTH, bearer(user))
                         .contentType(JSON)
                         .content(json(Map.of("oldPassword", PASSWORD, "newPassword", "short"))))
@@ -142,7 +140,7 @@ class ValidationTest extends AbstractIntegrationTest {
     @Test
     void changePasswordRejectsWrongOldPassword() throws Exception {
         User user = saveUser("USER");
-        mvc.perform(put("/api/v1/users/public/change-password")
+        mvc.perform(put("/api/v1/users/me/password")
                         .header(AUTH, bearer(user))
                         .contentType(JSON)
                         .content(json(Map.of("oldPassword", "not-the-password", "newPassword", "BrandNewPass1"))))
@@ -152,7 +150,7 @@ class ValidationTest extends AbstractIntegrationTest {
     @Test
     void changePasswordWorksForTheLoggedInUser() throws Exception {
         User user = saveUser("USER");
-        mvc.perform(put("/api/v1/users/public/change-password")
+        mvc.perform(put("/api/v1/users/me/password")
                         .header(AUTH, bearer(user))
                         .contentType(JSON)
                         .content(json(Map.of("oldPassword", PASSWORD, "newPassword", "BrandNewPass1"))))

@@ -1,6 +1,6 @@
 package com.snippet.gig.service.email;
 
-import com.snippet.gig.requestDto.SendEmailRequest;
+import com.snippet.gig.request.SendEmailRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.SimpleMailMessage;

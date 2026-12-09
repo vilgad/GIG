@@ -21,7 +21,7 @@ public class CalendarController {
         this.calendarService = calendarService;
     }
 
-    @PostMapping("/private/token")
+    @PostMapping("/token")
     public ResponseEntity<ApiResponse> createToken(Authentication authentication) {
         String token = calendarService.rotateCalendarToken(authentication.getName());
         return ResponseEntity.ok(new ApiResponse(
@@ -29,14 +29,14 @@ public class CalendarController {
                 Map.of("token", token)));
     }
 
-    @GetMapping("/public/feed/{token}.ics")
+    @GetMapping("/feed/{token}.ics")
     public ResponseEntity<String> feed(@PathVariable String token) throws IOException {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, "text/calendar; charset=UTF-8")
                 .body(calendarService.getCalendarFeedByToken(token));
     }
 
-    @GetMapping("/private/download")
+    @GetMapping("/download")
     public ResponseEntity<String> download(Authentication authentication) throws IOException {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, "text/calendar; charset=UTF-8")

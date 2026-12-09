@@ -13,24 +13,24 @@ class SecurityAccessTest extends AbstractIntegrationTest {
 
     @Test
     void pingIsPublic() throws Exception {
-        mvc.perform(get("/api/v1/ping/check")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/ping")).andExpect(status().isOk());
     }
 
     @Test
     void anonymousCannotReadUsers() throws Exception {
-        mvc.perform(get("/api/v1/users/public/get-all-users")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/users")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void loggedInUserCanReadUsers() throws Exception {
         User user = saveUser("USER");
-        mvc.perform(get("/api/v1/users/public/get-all-users").header(AUTH, bearer(user)))
+        mvc.perform(get("/api/v1/users").header(AUTH, bearer(user)))
                 .andExpect(status().isOk());
     }
 
     @Test
     void garbageTokenIsRejectedOnProtectedEndpoint() throws Exception {
-        mvc.perform(get("/api/v1/users/public/get-all-users").header(AUTH, "Bearer not.a.token"))
+        mvc.perform(get("/api/v1/users").header(AUTH, "Bearer not.a.token"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -40,7 +40,7 @@ class SecurityAccessTest extends AbstractIntegrationTest {
         mvc.perform(post("/api/v1/auth/login")
                         .header(AUTH, "Bearer not.a.token")
                         .contentType(JSON)
-                        .content(json(Map.of("email", user.getUsername(), "password", PASSWORD))))
+                        .content(json(Map.of("username", user.getUsername(), "password", PASSWORD))))
                 .andExpect(status().isOk());
     }
 

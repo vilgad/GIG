@@ -1,4 +1,4 @@
-package com.snippet.gig.requestDto;
+package com.snippet.gig.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

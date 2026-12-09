@@ -3,7 +3,7 @@ package com.snippet.gig.service.comment;
 import com.snippet.gig.entity.Comment;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.exception.ResourceNotFoundException;
-import com.snippet.gig.requestDto.CreateCommentRequest;
+import com.snippet.gig.request.CreateCommentRequest;
 
 import java.util.List;
 

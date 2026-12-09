@@ -6,9 +6,9 @@ import com.snippet.gig.entity.Project;
 import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
-import com.snippet.gig.requestDto.ChangePasswordRequest;
-import com.snippet.gig.requestDto.CreateUserRequest;
-import com.snippet.gig.requestDto.UpdateUserRequest;
+import com.snippet.gig.request.ChangePasswordRequest;
+import com.snippet.gig.request.CreateUserRequest;
+import com.snippet.gig.request.UpdateUserRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.user.IUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,9 +33,9 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("/public/user")
+    @GetMapping("/{userId}")
     public ResponseEntity<ApiResponse> getUserById(
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         User user = userService.getUserById(userId);
         UserDto userDto = userService.convertUserToDto(user);
@@ -46,7 +46,7 @@ public class UserController {
                 ));
     }
 
-    @PostMapping("/public/create-user")
+    @PostMapping
     public ResponseEntity<ApiResponse> createUser(
             @RequestBody @Valid CreateUserRequest request
     ) {
@@ -60,10 +60,10 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN') or #userId == principal.user.id")
-    @PutMapping("/public/update-user")
+    @PutMapping("/{userId}")
     public ResponseEntity<ApiResponse> updateUser(
             @RequestBody @Valid UpdateUserRequest request,
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         User user = userService.updateUserDetails(request, userId);
         UserDto userDto = userService.convertUserToDto(user);
@@ -75,11 +75,11 @@ public class UserController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN','USER')")
-    @PutMapping("/private/update-telegram-chat-id")
+    @PutMapping("/me/telegram-chat")
     public ResponseEntity<ApiResponse> updateTelegramChatId(
-            @RequestParam String username
+            Authentication authentication
     ) {
-        User user = userService.updateTelegramChatId(username);
+        User user = userService.updateTelegramChatId(authentication.getName());
 
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -89,9 +89,9 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-user")
+    @DeleteMapping("/{userId}")
     public ResponseEntity<ApiResponse> deleteUser(
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         userService.deleteUser(userId);
         return ResponseEntity.ok(
@@ -101,7 +101,7 @@ public class UserController {
                 ));
     }
 
-    @GetMapping("/public/get-all-users")
+    @GetMapping
     public ResponseEntity<ApiResponse> getAllUsers() {
         List<User> users = userService.getAllUsers();
         return ResponseEntity.ok(
@@ -111,18 +111,7 @@ public class UserController {
                 ));
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-all-users")
-    public ResponseEntity<ApiResponse> deleteAllUsers() {
-        userService.deleteAllUsers();
-        return ResponseEntity.ok(
-                new ApiResponse(
-                        "all users deleted!",
-                        null
-                ));
-    }
-
-    @GetMapping("/public/get-user-by-email")
+    @GetMapping("/by-email")
     public ResponseEntity<ApiResponse> getUserByEmail(
             @RequestParam String email
     ) {
@@ -135,7 +124,7 @@ public class UserController {
                 ));
     }
 
-    @GetMapping("/public/get-user-by-username")
+    @GetMapping("/by-username")
     public ResponseEntity<ApiResponse> getUserByUsername(
             @RequestParam String username
     ) {
@@ -164,9 +153,9 @@ public class UserController {
         }*//*
     }*/
 
-    @GetMapping("/public/get-user-tasks")
+    @GetMapping("/{userId}/tasks")
     public ResponseEntity<ApiResponse> getUserTasks(
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         List<Task> tasks = userService.getUserTasks(userId);
         return ResponseEntity.ok(
@@ -176,9 +165,9 @@ public class UserController {
                 ));
     }
 
-    @GetMapping("/public/get-user-projects")
+    @GetMapping("/{userId}/projects")
     public ResponseEntity<ApiResponse> getUserProjects(
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         List<Project> projects = userService.getUserProjects(userId);
         return ResponseEntity.ok(
@@ -188,9 +177,9 @@ public class UserController {
                 ));
     }
 
-    @GetMapping("/public/get-kanban-board")
+    @GetMapping("/{userId}/kanban")
     public ResponseEntity<ApiResponse> getKanbanBoard(
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         Map<Status, List<Task>> kanbanBoard = userService.getKanbanBoard(userId);
         return ResponseEntity.ok(
@@ -201,9 +190,9 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-all-user-tasks")
+    @DeleteMapping("/{userId}/tasks")
     public ResponseEntity<ApiResponse> deleteAllUserTasks(
-            @RequestParam Long userId
+            @PathVariable Long userId
     ) {
         userService.deleteUsersAllTasks(userId);
         return ResponseEntity.ok(
@@ -214,10 +203,10 @@ public class UserController {
     }
 
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
-    @DeleteMapping("/private/delete-user-task")
+    @DeleteMapping("/{userId}/tasks/{taskId}")
     public ResponseEntity<ApiResponse> deleteAllUserTasks(
-            @RequestParam Long userId,
-            @RequestParam Long taskId
+            @PathVariable Long userId,
+            @PathVariable Long taskId
     ) {
         userService.deleteUserTask(userId, taskId);
         return ResponseEntity.ok(
@@ -228,7 +217,7 @@ public class UserController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
-    @PutMapping("/public/change-password")
+    @PutMapping("/me/password")
     public ResponseEntity<ApiResponse> changePassword(
             @Valid @RequestBody ChangePasswordRequest request,
             Authentication authentication
@@ -242,9 +231,9 @@ public class UserController {
                 ));
     }
 
-    @GetMapping("/public/get-mentioned-comments")
+    @GetMapping("/{username}/mentioned-comments")
     public ResponseEntity<ApiResponse> getMentionedComments(
-            @RequestParam String username
+            @PathVariable String username
     ) {
         List<Comment> comments = userService.getMentionedComments(username);
         return ResponseEntity.ok(
@@ -255,8 +244,8 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/private/assign-role")
-    public ResponseEntity<ApiResponse> assignRole(@RequestParam Long userId, @RequestParam String role) {
+    @PutMapping("/{userId}/role")
+    public ResponseEntity<ApiResponse> assignRole(@PathVariable Long userId, @RequestParam String role) {
         User user = userService.assignRole(userId, role);
         return ResponseEntity.ok(new ApiResponse("Role updated successfully", userService.convertUserToDto(user)));
     }

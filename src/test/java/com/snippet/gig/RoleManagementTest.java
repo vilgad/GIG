@@ -11,8 +11,7 @@ class RoleManagementTest extends AbstractIntegrationTest {
 
     private org.springframework.test.web.servlet.ResultActions assignRole(User caller, User target, String role)
             throws Exception {
-        return mvc.perform(put("/api/v1/users/private/assign-role")
-                .param("userId", String.valueOf(target.getId()))
+        return mvc.perform(put("/api/v1/users/{userId}/role", target.getId())
                 .param("role", role)
                 .header(AUTH, bearer(caller)));
     }
@@ -34,7 +33,7 @@ class RoleManagementTest extends AbstractIntegrationTest {
 
         assignRole(admin, target, "MANAGER").andExpect(status().is2xxSuccessful());
 
-        mvc.perform(post("/api/v1/tasks/private/create-task")
+        mvc.perform(post("/api/v1/tasks")
                         .header(AUTH, bearer(target))
                         .contentType(JSON)
                         .content(json(validTaskBody())))

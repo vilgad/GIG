@@ -1,5 +1,6 @@
 package com.snippet.gig.controller;
 
+import org.springframework.web.bind.annotation.PathVariable;
 import com.snippet.gig.service.report.IReportService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.*;
@@ -10,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("${api.prefix}/report")
+@RequestMapping("${api.prefix}/reports")
 @Tag(name = "Report generate APIs")
 public class ReportController {
     private final IReportService reportService;
@@ -20,8 +21,8 @@ public class ReportController {
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER') or #username == authentication.name")
-    @GetMapping("/get-performance-file")
-    public ResponseEntity<?> getPerformanceFile(@RequestParam String username) {
+    @GetMapping("/users/{username}/productivity")
+    public ResponseEntity<?> getPerformanceFile(@PathVariable String username) {
         byte[] pdfBytes = reportService.generateUserProductivityPdf(username);
 
         HttpHeaders headers = new HttpHeaders();

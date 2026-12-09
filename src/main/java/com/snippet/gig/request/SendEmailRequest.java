@@ -1,8 +1,6 @@
-package com.snippet.gig.requestDto;
+package com.snippet.gig.request;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @ToString
@@ -11,10 +9,10 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SendEmailRequest {
-    @NotEmpty @NotNull @NotBlank
+    @NotBlank
     private String to;
-    @NotEmpty @NotNull @NotBlank
+    @NotBlank
     private String subject;
-    @NotEmpty @NotNull @NotBlank
+    @NotBlank
     private String body;
 }

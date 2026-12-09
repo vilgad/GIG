@@ -3,6 +3,7 @@ package com.snippet.gig.security.config;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -33,11 +34,12 @@ public class SecurityConfig {
     private final IUserService userService;
     private final JwtAuthEntryPoint authEntryPoint;
 
+    @Value("${cors.allowed-origins}")
+    private List<String> allowedOrigins;
+
     private static final String[] PUBLIC_URLS = {
         "/api/v1/auth/**",                      // login
-        "/api/v1/users/public/create-user",     // register
-        "/api/v1/ping/**",
-        "/api/v1/calendar/public/feed/**",
+        "/api/v1/ping",
         "/docs", "/swagger-ui/**", "/v3/api-docs/**",
         "/error"
     };
@@ -73,6 +75,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()                  // register
+                    .requestMatchers(HttpMethod.GET, "/api/v1/calendar/feed/**").permitAll()    // token-protected iCal feed
                     .requestMatchers(PUBLIC_URLS).permitAll()
                         .anyRequest().authenticated());
 
@@ -83,15 +87,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "http://localhost:5174",
-                "http://localhost:3000",
-                "http://localhost",
-                "http://127.0.0.1",
-                "https://gig-manager.vercel.app/",
-                "https://gig.tanishq.tech/"
-        )); // Change this to your frontend URL
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
