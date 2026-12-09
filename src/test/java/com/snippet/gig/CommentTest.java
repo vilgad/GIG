@@ -93,7 +93,7 @@ class CommentTest extends AbstractIntegrationTest {
         createComment(author, commentBody(content)).andExpect(status().is2xxSuccessful());
         Long id = findByContent(content).orElseThrow().getId();
 
-        deleteComment(stranger, id).andExpect(status().is4xxClientError());
+        deleteComment(stranger, id).andExpect(status().isForbidden());
 
         assertThat(findByContent(content)).isPresent();
     }

@@ -1,4 +1,4 @@
-package com.snippet.gig.requestDto;
+package com.snippet.gig.request;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.AssertTrue;

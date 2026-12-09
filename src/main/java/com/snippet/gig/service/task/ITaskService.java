@@ -9,8 +9,8 @@ import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.exception.AlreadyExistsException;
 import com.snippet.gig.exception.ResourceNotFoundException;
-import com.snippet.gig.requestDto.CreateTaskRequest;
-import com.snippet.gig.requestDto.UpdateTaskRequest;
+import com.snippet.gig.request.CreateTaskRequest;
+import com.snippet.gig.request.UpdateTaskRequest;
 
 public interface ITaskService {
     // basic crud operations

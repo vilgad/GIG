@@ -40,7 +40,7 @@ class SecurityAccessTest extends AbstractIntegrationTest {
         mvc.perform(post("/api/v1/auth/login")
                         .header(AUTH, "Bearer not.a.token")
                         .contentType(JSON)
-                        .content(json(Map.of("email", user.getUsername(), "password", PASSWORD))))
+                        .content(json(Map.of("username", user.getUsername(), "password", PASSWORD))))
                 .andExpect(status().isOk());
     }
 

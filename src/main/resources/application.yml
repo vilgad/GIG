@@ -27,3 +27,6 @@ springdoc:
   swagger-ui:
     path: /docs
     enabled: true
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}

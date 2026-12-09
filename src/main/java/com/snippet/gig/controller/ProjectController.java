@@ -5,8 +5,8 @@ import com.snippet.gig.entity.Project;
 import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
-import com.snippet.gig.requestDto.CreateProjectRequest;
-import com.snippet.gig.requestDto.UpdateProjectRequest;
+import com.snippet.gig.request.CreateProjectRequest;
+import com.snippet.gig.request.UpdateProjectRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.project.IProjectService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -115,17 +115,6 @@ public class ProjectController {
                 new ApiResponse(
                         "projects fetched Successfully",
                         projects
-                ));
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-all-projects")
-    public ResponseEntity<ApiResponse> deleteAll() {
-        projectService.deleteAll();
-        return ResponseEntity.ok(
-                new ApiResponse(
-                        "projects deleted Successfully",
-                        null
                 ));
     }
 

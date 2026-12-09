@@ -6,9 +6,9 @@ import com.snippet.gig.entity.Project;
 import com.snippet.gig.entity.Task;
 import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
-import com.snippet.gig.requestDto.ChangePasswordRequest;
-import com.snippet.gig.requestDto.CreateUserRequest;
-import com.snippet.gig.requestDto.UpdateUserRequest;
+import com.snippet.gig.request.ChangePasswordRequest;
+import com.snippet.gig.request.CreateUserRequest;
+import com.snippet.gig.request.UpdateUserRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.user.IUserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -108,17 +108,6 @@ public class UserController {
                 new ApiResponse(
                         "All Users Fetched successfully",
                         users
-                ));
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/private/delete-all-users")
-    public ResponseEntity<ApiResponse> deleteAllUsers() {
-        userService.deleteAllUsers();
-        return ResponseEntity.ok(
-                new ApiResponse(
-                        "all users deleted!",
-                        null
                 ));
     }
 

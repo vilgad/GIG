@@ -2,7 +2,7 @@ package com.snippet.gig.controller;
 
 import com.snippet.gig.entity.Comment;
 import com.snippet.gig.entity.User;
-import com.snippet.gig.requestDto.CreateCommentRequest;
+import com.snippet.gig.request.CreateCommentRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.comment.ICommentService;
 import io.swagger.v3.oas.annotations.tags.Tag;

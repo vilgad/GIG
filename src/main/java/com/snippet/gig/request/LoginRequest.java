@@ -1,21 +1,20 @@
-package com.snippet.gig.requestDto;
+package com.snippet.gig.request;
 
 import jakarta.validation.constraints.NotBlank;
 
-
 public class LoginRequest {
     @NotBlank(message = "Invalid credentials")
-    private String email;
+    private String username;
 
     @NotBlank(message = "Invalid credentials")
     private String password;
 
-    public @NotBlank(message = "Invalid credentials") String getEmail() {
-        return email;
+    public @NotBlank(message = "Invalid credentials") String getUsername() {
+        return username;
     }
 
-    public void setEmail(@NotBlank(message = "Invalid credentials") String email) {
-        this.email = email;
+    public void setUsername(@NotBlank(message = "Invalid credentials") String username) {
+        this.username = username;
     }
 
     public @NotBlank(message = "Invalid credentials") String getPassword() {

@@ -107,11 +107,10 @@ public abstract class AbstractIntegrationTest {
         return userRepository.save(user);
     }
 
-    // LoginRequest ka "email" field asal mein username hota hai
     protected ResultActions loginRequest(String username, String password) throws Exception {
         return mvc.perform(post("/api/v1/auth/login")
                 .contentType(JSON)
-                .content(json(Map.of("email", username, "password", password))));
+                .content(json(Map.of("username", username, "password", password))));
     }
 
     protected String loginToken(String username) throws Exception {

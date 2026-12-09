@@ -7,8 +7,8 @@ import com.snippet.gig.entity.User;
 import com.snippet.gig.enums.Status;
 import com.snippet.gig.exception.AlreadyExistsException;
 import com.snippet.gig.exception.ResourceNotFoundException;
-import com.snippet.gig.requestDto.CreateProjectRequest;
-import com.snippet.gig.requestDto.UpdateProjectRequest;
+import com.snippet.gig.request.CreateProjectRequest;
+import com.snippet.gig.request.UpdateProjectRequest;
 
 import java.util.List;
 import java.util.Map;
@@ -29,8 +29,6 @@ public interface IProjectService {
     List<User> getUsers(Long projectId) throws ResourceNotFoundException;
 
     List<Project> getAll();
-
-    void deleteAll();
 
     void assignProjectToUser(Long projectId, Long userId) throws ResourceNotFoundException, AlreadyExistsException;
 
