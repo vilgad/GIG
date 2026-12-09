@@ -1,5 +1,5 @@
 # ---------- build stage ----------
-FROM eclipse-temurin:21-jdk-jammy AS build
+FROM eclipse-temurin:25-jdk-jammy AS build
 WORKDIR /app
 
 # Pehle sirf pom: dependencies ki layer cache ho jaati hai
@@ -12,7 +12,7 @@ COPY src ./src
 RUN ./mvnw -B -q package -DskipTests
 
 # ---------- runtime stage ----------
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 WORKDIR /app
 
 # Root ki jagah normal user
