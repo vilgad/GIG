@@ -12,6 +12,7 @@ import com.snippet.gig.requestDto.UpdateTaskRequest;
 import com.snippet.gig.response.ApiResponse;
 import com.snippet.gig.service.task.ITaskService;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -33,7 +34,7 @@ public class TaskController {
     @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
     @PostMapping("/private/create-task")
     public ResponseEntity<ApiResponse> createTask(
-            @RequestBody CreateTaskRequest request) {
+            @Valid @RequestBody CreateTaskRequest request) {
         Task task = taskService.createTask(request);
         TaskDto taskDto = taskService.convertTasktoTaskDto(task);
         return ResponseEntity.ok(
@@ -55,10 +56,10 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/update-task")
     public ResponseEntity<ApiResponse> updateTask(
-            @RequestBody UpdateTaskRequest request,
+            @Valid @RequestBody UpdateTaskRequest request,
             @RequestParam Long taskId) {
         taskService.updateTask(request, taskId);
         return ResponseEntity.ok(
@@ -68,7 +69,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/update-status")
     public ResponseEntity<ApiResponse> updateStatus(
             @RequestParam Long taskId,
@@ -81,7 +82,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/update-priority")
     public ResponseEntity<ApiResponse> updatePriority(
             @RequestParam Long taskId,
@@ -94,7 +95,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @DeleteMapping("/private/delete-task")
     public ResponseEntity<ApiResponse> deleteTask(
             @RequestParam Long taskId) {
@@ -137,7 +138,7 @@ public class TaskController {
         ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @PutMapping("/private/assign-task-to-user")
     public ResponseEntity<ApiResponse> assignTaskToUser(
             @RequestParam Long taskId,
@@ -150,7 +151,7 @@ public class TaskController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication) and @accessChecker.canManageProject(#projectId, authentication)")
     @PutMapping("/private/assign-project-to-task")
     public ResponseEntity<ApiResponse> assignProjectToTask(
             @RequestParam Long projectId,

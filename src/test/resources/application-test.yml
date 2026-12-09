@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # url / username / password Testcontainers se aate hain (AbstractIntegrationTest)
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: create-drop
+
+telegram:
+  bot:
+    token: test-token
+
+auth:
+  token:
+    expirationInMils: 3600000
+    jwtSecret: "nKiOlrw68rYfe/eGT/FN1aAnGQzUCFy4SbXsvWgNxqTrJm+UT/V3hneyoiQ5j3Vu"

@@ -11,22 +11,25 @@ import com.snippet.gig.repository.TaskRepository;
 import com.snippet.gig.repository.UserRepository;
 import com.snippet.gig.requestDto.CreateCommentRequest;
 import com.snippet.gig.requestDto.SendEmailRequest;
-import com.snippet.gig.service.email.EmailService;
-import com.snippet.gig.service.telegram.TelegramService;
+import com.snippet.gig.service.email.IEmailService;
+import com.snippet.gig.service.telegram.ITelegramService;
+import com.snippet.gig.utils.AfterCommit;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
+@Transactional
 public class CommentService implements ICommentService {
     private final CommentRepository commentRepository;
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
-    private final EmailService emailService;
-    private final TelegramService telegramService;
+    private final IEmailService emailService;
+    private final ITelegramService telegramService;
 
-    public CommentService(CommentRepository commentRepository, UserRepository userRepository, TaskRepository taskRepository, EmailService emailService, TelegramService telegramService) {
+    public CommentService(CommentRepository commentRepository, UserRepository userRepository, TaskRepository taskRepository, IEmailService emailService, ITelegramService telegramService) {
         this.commentRepository = commentRepository;
         this.userRepository = userRepository;
         this.taskRepository = taskRepository;
@@ -35,12 +38,12 @@ public class CommentService implements ICommentService {
     }
 
     @Override
-    public Comment createComment(CreateCommentRequest request) throws ResourceNotFoundException {
+    public Comment createComment(CreateCommentRequest request, String username) throws ResourceNotFoundException {
         Comment comment = new Comment();
         comment.setContent(request.getContent());
 
-        User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + request.getUsername()));
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with username: " + username));
         comment.setUser(user);
         user.getComments().add(comment);
 
@@ -78,7 +81,9 @@ public class CommentService implements ICommentService {
 
                 // telegram bot notification can be added here if needed
                 if (mentionedUser.getTelegramChatId() != null) {
-                    telegramService.sendMessage(mentionedUser.getTelegramChatId(), sendingMsg);
+                    String msg = sendingMsg;
+                    Long chatId = mentionedUser.getTelegramChatId();
+                    AfterCommit.run(() -> telegramService.sendMessage(chatId, msg));
                 }
             }
         }
@@ -106,9 +111,11 @@ public class CommentService implements ICommentService {
     public void deleteComment(Long commentId, String username) throws ResourceNotFoundException {
         commentRepository.findById(commentId).ifPresentOrElse(comment -> {
             userRepository.findByUsername(username).ifPresentOrElse(user -> {
-                if (user.getRoles().contains(new Role("ADMIN")) ||
-                        user.getRoles().contains(new Role("MANAGER")) ||
-                        comment.getUser().getUsername().equals(username)) {
+                boolean privileged = user.getRoles().stream()
+                        .map(Role::getName)
+                        .anyMatch(n -> n.equals("ADMIN") || n.equals("MANAGER"));
+
+                if (privileged || comment.getUser().getUsername().equals(username)) {
                     commentRepository.deleteCommentAndRelationships(commentId);
                 } else {
                     throw new BadRequestException("You are not authorized to delete this comment");

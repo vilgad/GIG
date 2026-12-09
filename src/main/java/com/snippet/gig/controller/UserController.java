@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -58,6 +59,7 @@ public class UserController {
                 ));
     }
 
+    @PreAuthorize("hasRole('ADMIN') or #userId == principal.user.id")
     @PutMapping("/public/update-user")
     public ResponseEntity<ApiResponse> updateUser(
             @RequestBody @Valid UpdateUserRequest request,
@@ -198,7 +200,7 @@ public class UserController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/private/delete-all-user-tasks")
     public ResponseEntity<ApiResponse> deleteAllUserTasks(
             @RequestParam Long userId
@@ -211,7 +213,7 @@ public class UserController {
                 ));
     }
 
-    @PreAuthorize("hasAnyRole('MANAGER','ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER','ADMIN') and @accessChecker.canManageTask(#taskId, authentication)")
     @DeleteMapping("/private/delete-user-task")
     public ResponseEntity<ApiResponse> deleteAllUserTasks(
             @RequestParam Long userId,
@@ -225,9 +227,13 @@ public class UserController {
                 ));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")
     @PutMapping("/public/change-password")
-    public ResponseEntity<ApiResponse> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        userService.changePassword(request);
+    public ResponseEntity<ApiResponse> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            Authentication authentication
+    ) {
+        userService.changePassword(request, authentication.getName());
 
         return ResponseEntity.ok(
                 new ApiResponse(
@@ -246,5 +252,12 @@ public class UserController {
                         "comment Created Successfully",
                         comments
                 ));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/private/assign-role")
+    public ResponseEntity<ApiResponse> assignRole(@RequestParam Long userId, @RequestParam String role) {
+        User user = userService.assignRole(userId, role);
+        return ResponseEntity.ok(new ApiResponse("Role updated successfully", userService.convertUserToDto(user)));
     }
 }

@@ -8,7 +8,7 @@ import com.snippet.gig.requestDto.CreateCommentRequest;
 import java.util.List;
 
 public interface ICommentService {
-    Comment createComment(CreateCommentRequest request) throws ResourceNotFoundException;
+    Comment createComment(CreateCommentRequest request, String username) throws ResourceNotFoundException;
 
     void deleteComment(Long commentId, String username) throws ResourceNotFoundException;
 

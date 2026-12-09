@@ -11,17 +11,21 @@ import net.fortuna.ical4j.model.DateTime;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.property.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.io.StringWriter;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
 @Slf4j
 @Service
 public class CalendarService implements ICalendarService {
+    private static final SecureRandom RANDOM = new SecureRandom();
     private final UserRepository userRepository;
 
     public CalendarService(UserRepository userRepository) {
@@ -80,5 +84,25 @@ public class CalendarService implements ICalendarService {
 
         log.info("Calendar feed output generated for user: {}", username);
         return writer.toString();
+    }
+
+    @Override
+    @Transactional
+    public String rotateCalendarToken(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        user.setCalendarToken(token);
+        userRepository.save(user);
+        return token;
+    }
+
+    @Override
+    public String getCalendarFeedByToken(String token) throws ResourceNotFoundException, IOException {
+        User user = userRepository.findByCalendarToken(token)
+                .orElseThrow(() -> new ResourceNotFoundException("Calendar not found"));
+        return getCalendarFeed(user.getUsername());
     }
 }

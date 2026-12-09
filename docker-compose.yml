@@ -1,0 +1,38 @@
+# Local run:  cp .env.example .env  (values bharo)  ->  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - gig-pgdata:/var/lib/postgresql/data
+    # DB client se jodna ho to neeche wali 2 lines kholo (5432 pe apna local Postgres ho to port badlo)
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # compose ke andar database ka host "db" hai, .env ka localhost nahi
+      DB_HOST: db
+      DB_PORT: "5432"
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+
+volumes:
+  gig-pgdata:

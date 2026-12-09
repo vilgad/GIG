@@ -1,13 +1,12 @@
 package com.snippet.gig.security.config;
 
-import com.snippet.gig.security.jwt.AuthTokenFilter;
-import com.snippet.gig.security.jwt.JwtAuthEntryPoint;
-import com.snippet.gig.service.user.IUserService;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -23,7 +22,9 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.List;
+import com.snippet.gig.security.jwt.AuthTokenFilter;
+import com.snippet.gig.security.jwt.JwtAuthEntryPoint;
+import com.snippet.gig.service.user.IUserService;
 
 @Configuration
 @EnableWebSecurity
@@ -32,8 +33,14 @@ public class SecurityConfig {
     private final IUserService userService;
     private final JwtAuthEntryPoint authEntryPoint;
 
-    private static final List<String> SECURED_URLS =
-            List.of("/api/v1/tasks/private/**", "/api/v1/projects/private/**","/api/v1/users/private/**");
+    private static final String[] PUBLIC_URLS = {
+        "/api/v1/auth/**",                      // login
+        "/api/v1/users/public/create-user",     // register
+        "/api/v1/ping/**",
+        "/api/v1/calendar/public/feed/**",
+        "/docs", "/swagger-ui/**", "/v3/api-docs/**",
+        "/error"
+    };
 
     @Autowired
     public SecurityConfig(IUserService userService, JwtAuthEntryPoint authEntryPoint) {
@@ -64,20 +71,13 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(authEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth ->auth.requestMatchers(SECURED_URLS.toArray(String[]::new)).authenticated()
-                        .anyRequest().permitAll());
-        http.authenticationProvider(daoAuthenticationProvider());
+                .authorizeHttpRequests(auth -> auth
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers(PUBLIC_URLS).permitAll()
+                        .anyRequest().authenticated());
+
         http.addFilterBefore(authTokenFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
-
-    }
-
-    @Bean
-    public DaoAuthenticationProvider daoAuthenticationProvider() {
-        var authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userService);
-        authProvider.setPasswordEncoder(passwordEncoder());
-        return authProvider;
     }
 
     @Bean

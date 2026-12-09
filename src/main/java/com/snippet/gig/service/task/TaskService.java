@@ -20,11 +20,13 @@ import com.snippet.gig.service.user.UserService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class TaskService implements ITaskService {
     private final IEmailService emailService;
     private final TaskRepository taskRepository;
@@ -56,7 +58,7 @@ public class TaskService implements ITaskService {
         task.setDescription(request.getDescription());
         task.setCreatedAt(LocalDateTime.now());
         task.setDueDate(request.getDueDate());
-        task.setPriority(Priority.fromValue(request.getPriority().getValue()));
+        task.setPriority(request.getPriority() != null ? request.getPriority() : Priority.LOW);
         task.setStatus(Status.fromValue("to do"));
 
         taskRepository.save(task);
